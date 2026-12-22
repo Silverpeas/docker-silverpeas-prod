@@ -16,12 +16,20 @@ GitFetch: refs/heads/$3
 }
 
 isFirst=1
-currentBase=""
+lastMainVersion=""
 count=0
-for version in `git tag | tac`; do
-  base=`echo $version | grep -o "[0-9].[0-9]"`
-  if [ "$base" != "$currentBase" ]; then
-    currentBase="$base"
+# the tags are sorted by version in descending order so that the first one of each x.y version
+# is the most advanced (sort -V handles correctly 6.4.10 > 6.4.9)
+for tag in `git tag | sort -rV`; do
+  # the version is always in the form x.y.z: any postfix in the tag is removed (6.3.6-jammy -> 6.3.6)
+  # and a tag with only two numbers is completed with a 0 (6.4 -> 6.4.0)
+  version=`echo $tag | grep -oE "^[0-9]+\.[0-9]+(\.[0-9]+)?"`
+  test -z "$version" && continue
+  mainVersion=`echo $version | grep -oE "^[0-9]+\.[0-9]+"`
+  test "$version" = "$mainVersion" && version="${version}.0"
+
+  if [ "$mainVersion" != "$lastMainVersion" ]; then
+    lastMainVersion="$mainVersion"
   else
     continue
   fi
@@ -29,12 +37,14 @@ for version in `git tag | tac`; do
   test $count -eq 2 && break
 
   count=$(( count + 1 ))
-  commit=`git rev-parse ${version}`
-  fetch=`echo ${version} | grep -o "[0-9].[0-9]"`.x
+  commit=`git rev-parse ${tag}`
+  fetch="${mainVersion}.x"
+  # each image is tagged with the version of Silverpeas it embeds (x.y.z), with the version x.y it
+  # is the most advanced of, and with latest for the most advanced version of Silverpeas
+  tags="${version}, ${mainVersion}"
   if [ $isFirst -eq 1 ]; then
     isFirst=0
-    printVersion "${version}, latest" ${commit} ${fetch}
-  else
-    printVersion "${version}" ${commit} ${fetch}
+    tags="${tags}, latest"
   fi
+  printVersion "${tags}" ${commit} ${fetch}
 done
