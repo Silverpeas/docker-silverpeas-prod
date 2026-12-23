@@ -36,7 +36,7 @@ RUN apt-get update \
     net-tools \
     zip \
     unzip \
-    openjdk-11-jdk \
+    openjdk-21-jdk \
     ffmpeg \
     imagemagick \
     ghostscript \
@@ -96,7 +96,7 @@ RUN { \
 	&& chmod +x /usr/local/bin/docker-java-home
 
 # do some fancy footwork to create a JAVA_HOME that's cross-architecture-safe
-RUN ln -svT "/usr/lib/jvm/java-11-openjdk-$(dpkg --print-architecture)" /docker-java-home
+RUN ln -svT "/usr/lib/jvm/java-21-openjdk-$(dpkg --print-architecture)" /docker-java-home
 
 # Set up environment variables for Silverpeas
 ENV JAVA_HOME=/docker-java-home
