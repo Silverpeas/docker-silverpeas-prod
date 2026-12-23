@@ -104,7 +104,7 @@ ENV SILVERPEAS_HOME=/opt/silverpeas
 ENV JBOSS_HOME=/opt/wildfly
 
 ENV SILVERPEAS_VERSION=6.5
-ENV WILDFLY_VERSION=26.1.3
+ENV WILDFLY_VERSION=39.0.1
 
 # Fetch both Silverpeas, Wildfly, and the JCR migration script and unpack them into /opt
 RUN wget -nc https://www.silverpeas.org/files/silverpeas-${SILVERPEAS_VERSION}-wildfly${WILDFLY_VERSION%.?.?}.zip \
